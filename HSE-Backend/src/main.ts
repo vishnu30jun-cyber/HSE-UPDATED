@@ -1,16 +1,22 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import { DataSource } from 'typeorm';
 // import * as cors from 'cors';
 import * as express from 'express';
 import * as path from 'path';
 import { AppModule } from './app.module';
+import { seedAdmin } from './seed/admin.seed';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   const port = parseInt(process.env.PORT) || 3001;
   const nodeEnv = process.env.NODE_ENV || 'development';
+
+  // Seed admin user
+  const dataSource = app.get(DataSource);
+  await seedAdmin(dataSource);
 
   // CORS configuration
 //   app.use(
