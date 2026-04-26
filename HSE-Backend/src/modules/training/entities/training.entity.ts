@@ -24,6 +24,21 @@ export class Training {
   @Column({ nullable: true })
   trainer: string;
 
+  @Column({ nullable: true })
+  trainingType: string;
+
+  @Column({ nullable: true })
+  startTime: string;
+
+  @Column({ nullable: true })
+  endTime: string;
+
+  @Column({ nullable: true })
+  frequency: string;
+
+  @Column({ nullable: true })
+  mode: string;
+
   @Column({ default: 'SCHEDULED' })
   status: 'SCHEDULED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 
@@ -39,6 +54,15 @@ export class Training {
 
   @Column({ nullable: true })
   category: string;
+
+  @Column({ nullable: true })
+  participantsCount: number;
+
+  @Column('text', { nullable: true })
+  topics: string;
+
+  @Column('text', { nullable: true })
+  remarks: string;
 
   @Column({ nullable: true })
   expiryDate: Date;

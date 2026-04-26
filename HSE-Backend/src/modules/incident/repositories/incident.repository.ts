@@ -33,6 +33,25 @@ export class IncidentRepository extends Repository<Incident> {
       query = query.andWhere('incident.location ILIKE :location', { location: `%${filters.location}%` });
     }
 
+    if (filters?.severity) {
+      query = query.andWhere('incident.severity = :severity', { severity: filters.severity });
+    }
+
+    if (filters?.search) {
+      query = query.andWhere(
+        '(incident.title ILIKE :search OR incident.incidentId ILIKE :search OR incident.description ILIKE :search)',
+        { search: `%${filters.search}%` },
+      );
+    }
+
+    if (filters?.dateFrom) {
+      query = query.andWhere('incident.date >= :dateFrom', { dateFrom: filters.dateFrom });
+    }
+
+    if (filters?.dateTo) {
+      query = query.andWhere('incident.date <= :dateTo', { dateTo: filters.dateTo });
+    }
+
     const skip = (page - 1) * limit;
     const [data, total] = await query.skip(skip).take(limit).orderBy('incident.createdAt', 'DESC').getManyAndCount();
 

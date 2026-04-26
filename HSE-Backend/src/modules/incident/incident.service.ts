@@ -62,11 +62,7 @@ export class IncidentService {
     const pageNum = Number(page) || 1;
     const limitNum = Number(limit) || 10;
 
-    const [data, total] = await this.incidentRepository.findAndCount({
-      skip: (pageNum - 1) * limitNum,
-      take: limitNum,
-      order: { createdAt: 'DESC' }
-    });
+    const { data, total } = await this.incidentRepository.findWithPagination(pageNum, limitNum, filters);
 
     return {
       data: data.map(incident => this.mapToResponseDto(incident)),
@@ -79,8 +75,8 @@ export class IncidentService {
     };
   }
 
-  async updateIncident(id: string, updateIncidentDto: UpdateIncidentDto): Promise<IncidentResponseDto> {
-    const incident = await this.incidentRepository.findOne({ where: { id }, relations: ['createdBy'] });
+  async updateIncident(id: string, updateIncidentDto: UpdateIncidentDto, files?: Express.Multer.File[]): Promise<IncidentResponseDto> {
+    const incident = await this.incidentRepository.findOne({ where: { id }, relations: ['createdBy', 'attachments'] });
     if (!incident) {
       throw new NotFoundException('Incident not found');
     }
@@ -88,7 +84,27 @@ export class IncidentService {
     Object.assign(incident, updateIncidentDto);
     const updatedIncident = await this.incidentRepository.save(incident);
 
-    return this.mapToResponseDto(updatedIncident);
+    if (files && files.length > 0) {
+      for (const file of files) {
+        const fileAttachment = this.fileAttachmentRepository.create({
+          id: uuid(),
+          originalName: file.originalname,
+          fileName: file.filename,
+          fileUrl: `/uploads/${file.filename}`,
+          mimeType: file.mimetype,
+          size: file.size,
+          incidentId: updatedIncident.id,
+        });
+        await this.fileAttachmentRepository.save(fileAttachment);
+      }
+    }
+
+    const refreshedIncident = await this.incidentRepository.findOne({
+      where: { id },
+      relations: ['createdBy', 'attachments'],
+    });
+
+    return this.mapToResponseDto(refreshedIncident || updatedIncident);
   }
 
   async deleteIncident(id: string): Promise<void> {
@@ -113,6 +129,18 @@ export class IncidentService {
       description: incident.description,
       status: incident.status,
       severity: incident.severity,
+      title: incident.title,
+      incidentType: incident.incidentType,
+      site: incident.site,
+      reportedBy: incident.reportedBy,
+      affectedPerson: incident.affectedPerson,
+      witnesses: incident.witnesses,
+      investigationNotes: incident.investigationNotes,
+      rootCause: incident.rootCause,
+      immediateAction: incident.immediateAction,
+      correctiveAction: incident.correctiveAction,
+      assignedToId: incident.assignedToId,
+      attachments: incident.attachments || [],
       createdBy: incident.createdBy,
       createdAt: incident.createdAt,
     };

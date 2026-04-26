@@ -34,7 +34,7 @@ DATABASE_URL=postgres://username:password@localhost:5432/hse_db
 ## 🔑 Default Admin Login
 
 Email: admin@example.com
-Password: 123456
+Password: Admin123
 
 (Admin is auto-created when backend starts)
 

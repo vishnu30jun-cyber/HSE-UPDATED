@@ -4,12 +4,13 @@ import { Box, CircularProgress } from '@mui/material';
 import { SnackbarProvider } from 'notistack';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@context/AuthContext';
-import Layout from '@components/Layout';
+import NewLayout from '@components/NewLayout';
 import ProtectedRoute from '@components/ProtectedRoute';
 import LoginPage from '@pages/LoginPage';
 import DashboardPage from '@pages/DashboardPage';
 import IncidentsPage from '@pages/IncidentsPage';
 import { CAPAPage, ObservationPage, TrainingPage, HIRAPage, AuditPage } from '@pages/OtherPages';
+import { InductionsPage, SafeHoursPage, AnalyticsPage, DocumentsPage, AdminPage } from '@pages/PlaceholderPages';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,15 +36,25 @@ const AppContent: React.FC = () => {
     <Routes>
       <Route
         path="/login"
-        element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <LoginPage />}
+        element={isAuthenticated ? <Navigate to="/" replace /> : <LoginPage />}
+      />
+      <Route
+        path="/"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <DashboardPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <Layout>
+            <NewLayout>
               <DashboardPage />
-            </Layout>
+            </NewLayout>
           </ProtectedRoute>
         }
       />
@@ -51,29 +62,29 @@ const AppContent: React.FC = () => {
         path="/incidents"
         element={
           <ProtectedRoute>
-            <Layout>
+            <NewLayout>
               <IncidentsPage />
-            </Layout>
+            </NewLayout>
           </ProtectedRoute>
         }
       />
       <Route
-        path="/capas"
+        path="/uc-ua"
         element={
           <ProtectedRoute>
-            <Layout>
-              <CAPAPage />
-            </Layout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/observations"
-        element={
-          <ProtectedRoute>
-            <Layout>
+            <NewLayout>
               <ObservationPage />
-            </Layout>
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/training"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <TrainingPage />
+            </NewLayout>
           </ProtectedRoute>
         }
       />
@@ -81,19 +92,19 @@ const AppContent: React.FC = () => {
         path="/trainings"
         element={
           <ProtectedRoute>
-            <Layout>
+            <NewLayout>
               <TrainingPage />
-            </Layout>
+            </NewLayout>
           </ProtectedRoute>
         }
       />
       <Route
-        path="/hiras"
+        path="/inductions"
         element={
           <ProtectedRoute>
-            <Layout>
-              <HIRAPage />
-            </Layout>
+            <NewLayout>
+              <InductionsPage />
+            </NewLayout>
           </ProtectedRoute>
         }
       />
@@ -101,14 +112,93 @@ const AppContent: React.FC = () => {
         path="/audits"
         element={
           <ProtectedRoute>
-            <Layout>
+            <NewLayout>
               <AuditPage />
-            </Layout>
+            </NewLayout>
           </ProtectedRoute>
         }
       />
-      <Route path="/" element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />} />
-      <Route path="*" element={<Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />} />
+      <Route
+        path="/hira"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <HIRAPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/hiras"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <HIRAPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/safe-hours"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <SafeHoursPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/analytics"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <AnalyticsPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/documents"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <DocumentsPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <AdminPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/capas"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <CAPAPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/observations"
+        element={
+          <ProtectedRoute>
+            <NewLayout>
+              <ObservationPage />
+            </NewLayout>
+          </ProtectedRoute>
+        }
+      />
+      <Route path="*" element={<Navigate to={isAuthenticated ? '/' : '/login'} replace />} />
     </Routes>
   );
 };

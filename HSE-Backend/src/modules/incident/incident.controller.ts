@@ -36,8 +36,12 @@ export class IncidentController {
     @Query('status') status?: string,
     @Query('category') category?: string,
     @Query('location') location?: string,
+    @Query('severity') severity?: string,
+    @Query('search') search?: string,
+    @Query('dateFrom') dateFrom?: string,
+    @Query('dateTo') dateTo?: string,
   ) {
-    const filters = { status, category, location };
+    const filters = { status, category, location, severity, search, dateFrom, dateTo };
     return this.incidentService.getAllIncidents(page, limit, filters);
   }
 
@@ -51,10 +55,15 @@ export class IncidentController {
   @Put(':id')
   @Roles('MANAGER', 'ADMIN')
   @UseGuards(RolesGuard)
+  @UseInterceptors(FilesInterceptor('files', 5, multerOptions))
   @ApiOperation({ summary: 'Update incident' })
   @ApiBearerAuth()
-  async updateIncident(@Param('id') id: string, @Body() updateIncidentDto: UpdateIncidentDto) {
-    return this.incidentService.updateIncident(id, updateIncidentDto);
+  async updateIncident(
+    @Param('id') id: string,
+    @Body() updateIncidentDto: UpdateIncidentDto,
+    @UploadedFiles() files?: Express.Multer.File[],
+  ) {
+    return this.incidentService.updateIncident(id, updateIncidentDto, files);
   }
 
   @Delete(':id')

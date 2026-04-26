@@ -14,6 +14,15 @@ export class Incident {
   @Column()
   category: 'NEAR_MISS' | 'ACCIDENT' | 'HAZARD' | 'INJURY' | 'OTHER';
 
+  @Column({ nullable: true })
+  title: string;
+
+  @Column({ nullable: true })
+  incidentType: string;
+
+  @Column({ nullable: true })
+  site: string;
+
   @Column()
   date: Date;
 
@@ -30,10 +39,25 @@ export class Incident {
   severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
   @Column({ nullable: true })
+  reportedBy: string;
+
+  @Column({ nullable: true })
+  affectedPerson: string;
+
+  @Column('text', { nullable: true })
+  witnesses: string;
+
+  @Column({ nullable: true })
   investigationNotes: string;
 
   @Column({ nullable: true })
   rootCause: string;
+
+  @Column('text', { nullable: true })
+  immediateAction: string;
+
+  @Column('text', { nullable: true })
+  correctiveAction: string;
 
   @Column({ default: false })
   capaGenerated: boolean;

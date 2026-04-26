@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Put, Body, Param, Query, UseGuards, HttpCode, HttpStatus, Request } from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, HttpCode, HttpStatus, Request } from '@nestjs/common';
 import { TrainingService } from './training.service';
 import { CreateTrainingDto, UpdateTrainingDto, TrainingAttendanceDto } from './dto/training.dto';
 import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
@@ -7,7 +7,7 @@ import { RolesGuard } from '@common/guards/roles.guard';
 import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 
 @ApiTags('Training')
-@Controller('trainings')
+@Controller(['trainings', 'training'])
 @UseGuards(JwtAuthGuard)
 export class TrainingController {
   constructor(private readonly trainingService: TrainingService) {}
@@ -62,5 +62,17 @@ export class TrainingController {
   @ApiBearerAuth()
   async getExpiringTrainings() {
     return this.trainingService.getExpiringTrainings();
+  }
+
+  @Delete(':id')
+  @ApiBearerAuth()
+  async deleteTraining(@Param('id') id: string) {
+    return this.trainingService.deleteTraining(id);
+  }
+
+  @Get(':id/participants')
+  @ApiBearerAuth()
+  async getTrainingParticipants(@Param('id') id: string) {
+    return this.trainingService.getTrainingParticipants(id);
   }
 }

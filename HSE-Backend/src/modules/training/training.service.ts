@@ -14,12 +14,39 @@ export class TrainingService {
     private attendanceRepository: Repository<TrainingAttendance>,
   ) {}
 
+  private normalizeTrainingPayload(trainingDto: CreateTrainingDto | UpdateTrainingDto): any {
+    const payload: any = { ...trainingDto };
+
+    if (payload.date) {
+      const date = new Date(payload.date);
+      payload.startDate = date;
+      payload.endDate = date;
+      delete payload.date;
+    }
+
+    if (payload.site !== undefined) {
+      payload.location = payload.site;
+      delete payload.site;
+    }
+
+    if (payload.trainingType !== undefined && payload.category === undefined) {
+      payload.category = payload.trainingType;
+    }
+
+    return payload;
+  }
+
   async createTraining(createTrainingDto: CreateTrainingDto, userId: string): Promise<any> {
+    const payload = this.normalizeTrainingPayload(createTrainingDto);
     const training = this.trainingRepository.create({
       id: uuid(),
-      ...createTrainingDto,
+      ...payload,
+      description: payload.description || '',
+      startDate: payload.startDate || new Date(),
+      endDate: payload.endDate || payload.startDate || new Date(),
+      location: payload.location || '',
       createdById: userId,
-      status: 'SCHEDULED',
+      status: payload.status || 'SCHEDULED',
     });
     return this.trainingRepository.save(training);
   }
@@ -44,7 +71,7 @@ export class TrainingService {
 
   async updateTraining(id: string, updateTrainingDto: UpdateTrainingDto): Promise<any> {
     const training = await this.getTrainingById(id);
-    Object.assign(training, updateTrainingDto);
+    Object.assign(training, this.normalizeTrainingPayload(updateTrainingDto));
     return this.trainingRepository.save(training);
   }
 
@@ -90,5 +117,14 @@ export class TrainingService {
         future: thirtyDaysFromNow,
       })
       .getMany();
+  }
+
+  async deleteTraining(id: string): Promise<any> {
+    const training = await this.getTrainingById(id);
+    return this.trainingRepository.remove(training);
+  }
+
+  async getTrainingParticipants(trainingId: string): Promise<any[]> {
+    return this.attendanceRepository.find({ where: { trainingId } });
   }
 }

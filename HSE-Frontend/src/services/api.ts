@@ -93,7 +93,21 @@ export const incidentAPI = {
   getAll: (page = 1, limit = 10, filters: any = {}) =>
     api.get('/incidents', { params: { page, limit, ...filters } }),
   getById: (id: string) => api.get(`/incidents/${id}`),
-  update: (id: string, data: any) => api.put(`/incidents/${id}`, data),
+  update: (id: string, data: any, files?: File[]) => {
+    if (!files || files.length === 0) {
+      return api.put(`/incidents/${id}`, data);
+    }
+
+    const formData = new FormData();
+    Object.keys(data).forEach(key => {
+      formData.append(key, data[key]);
+    });
+    files.forEach(file => formData.append('files', file));
+
+    return api.put(`/incidents/${id}`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+  },
   delete: (id: string) => api.delete(`/incidents/${id}`),
 };
 
@@ -119,15 +133,17 @@ export const observationAPI = {
 
 // Training APIs
 export const trainingAPI = {
-  create: (trainingData: any) => api.post('/trainings', trainingData),
+  create: (trainingData: any) => api.post('/training', trainingData),
   getAll: (page = 1, limit = 10, filters: any = {}) =>
-    api.get('/trainings', { params: { page, limit, ...filters } }),
-  getById: (id: string) => api.get(`/trainings/${id}`),
-  update: (id: string, data: any) => api.put(`/trainings/${id}`, data),
+    api.get('/training', { params: { page, limit, ...filters } }),
+  getById: (id: string) => api.get(`/training/${id}`),
+  update: (id: string, data: any) => api.put(`/training/${id}`, data),
+  delete: (id: string) => api.delete(`/training/${id}`),
+  getParticipants: (id: string) => api.get(`/training/${id}/participants`),
   recordAttendance: (trainingId: string, attendanceData: any) =>
-    api.post(`/trainings/${trainingId}/attendance`, attendanceData),
-  getCompliance: (userId: string) => api.get(`/trainings/stats/compliance/${userId}`),
-  getExpiring: () => api.get('/trainings/stats/expiring'),
+    api.post(`/training/${trainingId}/attendance`, attendanceData),
+  getCompliance: (userId: string) => api.get(`/training/stats/compliance/${userId}`),
+  getExpiring: () => api.get('/training/stats/expiring'),
 };
 
 // HIRA APIs

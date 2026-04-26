@@ -25,6 +25,7 @@ import {
   FactCheck,
   ExitToApp,
   Menu as MenuIcon,
+  Visibility,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@context/AuthContext';
@@ -41,6 +42,7 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     { label: 'Incidents', icon: <WarningAmber />, path: '/incidents' },
     { label: 'CAPA', icon: <BuildCircle />, path: '/capas' },
     { label: 'Observations', icon: <RemoveRedEye />, path: '/observations' },
+    { label: 'UC / UA / Near Miss', icon: <Visibility />, path: '/uc-ua' },
     { label: 'Training', icon: <School />, path: '/trainings' },
     { label: 'HIRA', icon: <FactCheck />, path: '/hiras' },
     { label: 'Audit', icon: <FactCheck />, path: '/audits' },
